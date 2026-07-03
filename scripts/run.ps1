@@ -1,8 +1,21 @@
+param(
+    [int]$Port = 8090
+)
+
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$port = if ($args.Count -gt 0) { $args[0] } else { "8090" }
+$gradle = Get-Command "gradle.bat" -ErrorAction SilentlyContinue
 
-& (Join-Path $PSScriptRoot "build.ps1")
+if (-not $gradle) {
+    $gradle = Get-Command "gradle" -ErrorAction SilentlyContinue
+}
+
+if (-not $gradle) {
+    throw "Gradle was not found in PATH. Install Gradle or run scripts\stack-up.ps1."
+}
+
+$env:SERVER_PORT = "$Port"
+
 Set-Location $root
-java -cp (Join-Path $root "out") kg.agro.App $port
+& $gradle.Source --no-daemon bootRun

@@ -1,12 +1,26 @@
+param(
+    [switch]$SkipTests
+)
+
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$out = Join-Path $root "out"
-$sources = Get-ChildItem -Path (Join-Path $root "src/main/java") -Filter "*.java" -Recurse | ForEach-Object { $_.FullName }
+$gradle = Get-Command "gradle.bat" -ErrorAction SilentlyContinue
 
-if (-not (Test-Path $out)) {
-    New-Item -ItemType Directory -Path $out | Out-Null
+if (-not $gradle) {
+    $gradle = Get-Command "gradle" -ErrorAction SilentlyContinue
 }
 
-javac -encoding UTF-8 -d $out $sources
-Write-Host "Compiled $($sources.Count) Java files into $out"
+if (-not $gradle) {
+    throw "Gradle was not found in PATH. Install Gradle or use Docker Compose."
+}
+
+$arguments = @("--no-daemon", "clean", "bootJar")
+
+if ($SkipTests) {
+    $arguments += "-x"
+    $arguments += "test"
+}
+
+Set-Location $root
+& $gradle.Source @arguments

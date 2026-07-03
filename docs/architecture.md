@@ -1,35 +1,51 @@
 # AgroKG Architecture Notes
 
-## Текущий срез
-
-Текущий репозиторий содержит один запускаемый процесс:
+## Current Runtime Shape
 
 ```text
-Browser UI -> Java HTTP server -> In-memory repository
+Browser UI
+  -> Spring Boot REST and GraphQL API
+      -> PostgreSQL for farmers, fields, weather recommendations
+      -> MongoDB for market listings
+      -> Redis for summary caching
+      -> Kafka for domain events
+      -> RabbitMQ for alert/event fanout
+      -> Prometheus metrics endpoint
+      -> Logstash JSON log stream
 ```
 
-Фактические файлы:
+## Verified Repository Files
 
-- `src/main/java/kg/agro/App.java` — HTTP server, REST routing, static file serving.
-- `src/main/java/kg/agro/AgroRepository.java` — демо-данные, фильтрация, создание записей.
-- `src/main/java/kg/agro/Json.java` — минимальная JSON-сериализация и парсинг flat JSON objects.
-- `public/index.html`, `public/styles.css`, `public/app.js` — визуальная часть.
+- `build.gradle` declares Spring Boot, JPA, MongoDB, Redis, Kafka, RabbitMQ, GraphQL, Actuator, Prometheus, PostgreSQL, and Logstash dependencies.
+- `src/main/resources/application.yml` wires default local connection settings.
+- `src/main/resources/graphql/schema.graphqls` defines the GraphQL query and mutation surface.
+- `docker-compose.yml` defines the local full stack.
+- `deploy/k8s/` contains Kubernetes manifests for the app, datastores, messaging, and observability services.
+- `deploy/prometheus/prometheus.yml` scrapes `/actuator/prometheus`.
+- `deploy/grafana/` provisions a Prometheus datasource and dashboard.
+- `deploy/elk/logstash.conf` accepts JSON logs and forwards them to Elasticsearch.
 
-## Соответствие локальному плану
+## API Surface
 
-В `C:\Users\kutma\Downloads\java-learning-plan-bishkek.md` для AgroKG перечислены: Farmer Service, Market Service, Weather/IoT Service, погодные рекомендации, маркетплейс, земельные участки и регионы. MVP покрывает эти доменные области в одном процессе, чтобы сначала получить работающий интерфейс и API.
+REST:
 
-## Целевая структура следующего этапа
+- `GET /api/health`
+- `GET /api/summary`
+- `GET /api/farmers`
+- `POST /api/farmers`
+- `GET /api/fields`
+- `POST /api/fields`
+- `GET /api/listings`
+- `POST /api/listings`
+- `GET /api/weather/recommendations`
 
-```text
-agrokg/
-  farmer-service/        Kotlin + PostgreSQL
-  market-service/        Java + MongoDB
-  weather-service/       Kotlin + Redis + external weather API adapter
-  api-gateway/           Spring Cloud Gateway
-  web-client/            Frontend application
-  deploy/k8s/            Kubernetes manifests
-  deploy/helm/           Helm chart
-```
+GraphQL:
 
-Это целевая структура из учебного плана, а не текущее состояние репозитория.
+- Queries: `summary`, `farmers`, `fields`, `listings`, `weatherRecommendations`.
+- Mutations: `createFarmer`, `createField`, `createListing`.
+
+## Deployment Notes
+
+Docker Compose is the runnable local stack. Kubernetes manifests are provided as plain manifests and assume an image named `agrokg:local` is available to the target cluster.
+
+The Kubernetes manifests are intentionally simple for learning use: they do not include production-grade persistent volumes, TLS, ingress, external secrets, or managed datastore operators.

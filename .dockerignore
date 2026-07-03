@@ -1,0 +1,9 @@
+.git
+.gradle
+build
+out
+.agents
+.codex
+.idea
+.vscode
+*.log

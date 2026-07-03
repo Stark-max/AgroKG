@@ -1,43 +1,77 @@
 # AgroKG
 
-AgroKG здесь реализован как локальный MVP: Java HTTP backend без внешних зависимостей, REST API и адаптивный web-интерфейс в `public`.
+AgroKG is now implemented as a Spring Boot AgriTech application with the original visual UI in `public/` and a backend wired to the next-stage infrastructure from the learning plan.
 
-## Источник требований
+## What Is Implemented
 
-Локальный файл `C:\Users\kutma\Downloads\java-learning-plan-bishkek.md` описывает проект 5 «AgroKG» как AgriTech-платформу с тремя направлениями: профили фермеров и земельные участки, маркетплейс продукции, погодные данные и рекомендации. В этом репозитории реализован первый проверяемый срез этих требований.
+- PostgreSQL persistence for farmers, fields, and weather recommendations through Spring Data JPA.
+- MongoDB persistence for market listings through Spring Data MongoDB.
+- Redis summary cache through Spring Data Redis.
+- Kafka event publishing for create actions.
+- RabbitMQ alert/event publishing for create actions.
+- REST API under `/api`.
+- GraphQL API under `/graphql` with GraphiQL enabled at `/graphiql`.
+- Prometheus metrics at `/actuator/prometheus`.
+- Docker Compose stack for the app, PostgreSQL, MongoDB, Redis, Kafka, RabbitMQ, Prometheus, Grafana, Elasticsearch, Logstash, and Kibana.
+- Kubernetes manifests under `deploy/k8s`.
 
-## Что уже работает
+## Source Of Requirements
 
-- `GET /api/summary` — сводка по демо-данным.
-- `GET /api/farmers`, `POST /api/farmers` — список и добавление фермеров.
-- `GET /api/fields`, `POST /api/fields` — список и добавление участков.
-- `GET /api/listings`, `POST /api/listings` — маркетплейс предложений.
-- `GET /api/weather/recommendations` — демо-рекомендации по регионам.
-- `/` — визуальный интерфейс AgroKG.
+The original local requirements source was `C:\Users\kutma\Downloads\java-learning-plan-bishkek.md`. In this repository the implemented scope is visible in `build.gradle`, `src/main/resources/application.yml`, `docker-compose.yml`, and `deploy/k8s/`.
 
-Данные сейчас хранятся в памяти процесса. После перезапуска приложения добавленные через UI записи сбрасываются.
+## Run With Docker Compose
 
-## Запуск
+```powershell
+.\scripts\stack-up.ps1
+```
 
-Требуется установленный JDK с `javac` и `java`.
+Detached mode:
+
+```powershell
+.\scripts\stack-up.ps1 -Detached
+```
+
+Stop the stack:
+
+```powershell
+.\scripts\stack-down.ps1
+```
+
+Stop and remove local volumes:
+
+```powershell
+.\scripts\stack-down.ps1 -Volumes
+```
+
+## Local Gradle Run
+
+Use this only when PostgreSQL, MongoDB, Redis, Kafka, RabbitMQ, and Logstash are already reachable using the defaults in `src/main/resources/application.yml`.
 
 ```powershell
 .\scripts\run.ps1
 ```
 
-После запуска открой:
-
-```text
-http://127.0.0.1:8090
-```
-
-Порт можно передать первым аргументом:
+Build the jar:
 
 ```powershell
-.\scripts\run.ps1 8090
+.\scripts\build.ps1
 ```
 
-## Проверка API
+## URLs
+
+- UI: `http://127.0.0.1:8090`
+- REST health: `http://127.0.0.1:8090/api/health`
+- Spring health: `http://127.0.0.1:8090/actuator/health`
+- Prometheus metrics: `http://127.0.0.1:8090/actuator/prometheus`
+- GraphiQL: `http://127.0.0.1:8090/graphiql`
+- RabbitMQ management: `http://127.0.0.1:15673`
+- Prometheus: `http://127.0.0.1:9091`
+- Grafana: `http://127.0.0.1:3001`
+- Kibana: `http://127.0.0.1:5601`
+
+Default demo credentials are defined in `docker-compose.yml`: RabbitMQ uses `agrokg/agrokg`, Grafana uses `admin/admin`, and PostgreSQL uses `agrokg/agrokg`.
+
+## API Checks
 
 ```powershell
 curl.exe http://127.0.0.1:8090/api/health
@@ -45,15 +79,27 @@ curl.exe http://127.0.0.1:8090/api/summary
 curl.exe http://127.0.0.1:8090/api/farmers
 ```
 
-## Структура
+GraphQL example:
 
-```text
-public/                 web-интерфейс и локальные ассеты
-src/main/java/kg/agro/  Java backend и in-memory слой данных
-scripts/                PowerShell сборка и запуск
-docs/                   архитектурные заметки
+```graphql
+query {
+  summary {
+    farmers
+    fields
+    hectares
+    activeListings
+    alerts
+  }
+}
 ```
 
-## Не реализовано в этом MVP
+## Structure
 
-PostgreSQL, MongoDB, Redis, Kafka, RabbitMQ, GraphQL, Kubernetes, Prometheus/Grafana и ELK пока не подключены. Эти пункты есть в учебном плане AgroKG, но в текущем коде они не реализованы; это следующий этап.
+```text
+public/                 visual UI and local assets
+src/main/java/kg/agro/  Spring Boot backend
+src/main/resources/     application config, GraphQL schema, logging config
+deploy/                 Docker-adjacent observability and Kubernetes configs
+scripts/                PowerShell build/run helpers
+docs/                   architecture notes
+```

@@ -1,0 +1,92 @@
+type Query {
+  summary: Summary!
+  farmers(region: String, q: String): [Farmer!]!
+  fields(region: String): [FieldPlot!]!
+  listings(region: String, product: String, maxPrice: Float): [MarketListing!]!
+  weatherRecommendations(region: String): [WeatherRecommendation!]!
+}
+
+type Mutation {
+  createFarmer(input: CreateFarmerInput!): Farmer!
+  createField(input: CreateFieldInput!): FieldPlot!
+  createListing(input: CreateListingInput!): MarketListing!
+}
+
+type Summary {
+  farmers: Int!
+  fields: Int!
+  hectares: Float!
+  activeListings: Int!
+  alerts: Int!
+  marketPreview: [MarketListing!]!
+}
+
+type Farmer {
+  id: ID!
+  name: String!
+  region: String!
+  village: String!
+  phone: String
+  focus: String!
+  organic: Boolean!
+}
+
+type FieldPlot {
+  id: ID!
+  farmerId: ID!
+  farmer: String!
+  region: String!
+  name: String!
+  areaHa: Float!
+  soilType: String!
+  crop: String!
+  irrigation: String
+  harvestHistory: String
+}
+
+type MarketListing {
+  id: ID!
+  farmerId: ID!
+  product: String!
+  region: String!
+  quantityKg: Float!
+  priceKgs: Float!
+  status: String!
+  createdAt: String!
+}
+
+type WeatherRecommendation {
+  id: ID!
+  region: String!
+  severity: String!
+  title: String!
+  details: String!
+  action: String!
+}
+
+input CreateFarmerInput {
+  name: String!
+  region: String!
+  village: String!
+  phone: String
+  focus: String!
+  organic: Boolean
+}
+
+input CreateFieldInput {
+  farmerId: ID!
+  name: String!
+  areaHa: Float!
+  soilType: String!
+  crop: String!
+  irrigation: String
+  harvestHistory: String
+}
+
+input CreateListingInput {
+  farmerId: ID!
+  product: String!
+  quantityKg: Float!
+  priceKgs: Float!
+  status: String
+}
