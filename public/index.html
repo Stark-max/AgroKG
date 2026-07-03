@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgroKG</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="AgroKG">
+      <span class="brand-mark">AK</span>
+      <span>AgroKG</span>
+    </a>
+    <nav class="tabs" aria-label="Разделы">
+      <button class="tab active" data-tab="dashboard">Обзор</button>
+      <button class="tab" data-tab="farmers">Фермеры</button>
+      <button class="tab" data-tab="fields">Участки</button>
+      <button class="tab" data-tab="market">Маркет</button>
+      <button class="tab" data-tab="weather">Погода</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">AgriTech MVP</p>
+        <h1 id="hero-title">AgroKG</h1>
+        <p class="hero-line">Фермеры, поля, предложения и погодные сигналы в одном рабочем экране.</p>
+      </div>
+      <div class="hero-status">
+        <span class="status-dot"></span>
+        <span id="health">Проверка API</span>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Сводка">
+      <article class="stat"><span id="stat-farmers">0</span><small>фермеров</small></article>
+      <article class="stat"><span id="stat-fields">0</span><small>участков</small></article>
+      <article class="stat"><span id="stat-hectares">0</span><small>гектаров</small></article>
+      <article class="stat"><span id="stat-listings">0</span><small>активных предложений</small></article>
+    </section>
+
+    <section id="dashboard" class="view active">
+      <div class="section-heading">
+        <h2>Обзор рынка</h2>
+        <select id="dashboard-region" aria-label="Регион">
+          <option value="">Все регионы</option>
+          <option value="Чуй">Чуй</option>
+          <option value="Иссык-Куль">Иссык-Куль</option>
+          <option value="Ош">Ош</option>
+        </select>
+      </div>
+      <div class="dashboard-grid">
+        <section class="panel">
+          <h3>Ближайшие предложения</h3>
+          <div id="market-preview" class="market-strip"></div>
+        </section>
+        <section class="panel">
+          <h3>Погодные сигналы</h3>
+          <div id="alert-preview" class="alert-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="farmers" class="view">
+      <div class="section-heading">
+        <h2>Фермеры</h2>
+        <input id="farmer-search" type="search" placeholder="Поиск" aria-label="Поиск фермеров">
+      </div>
+      <form id="farmer-form" class="inline-form">
+        <input name="name" placeholder="Имя" required>
+        <input name="region" placeholder="Регион" required>
+        <input name="village" placeholder="Село" required>
+        <input name="focus" placeholder="Культуры" required>
+        <input name="phone" placeholder="Телефон">
+        <label class="check"><input name="organic" type="checkbox"> Organic</label>
+        <button type="submit">＋</button>
+      </form>
+      <div id="farmer-list" class="data-grid"></div>
+    </section>
+
+    <section id="fields" class="view">
+      <div class="section-heading">
+        <h2>Участки</h2>
+        <select id="field-region" aria-label="Регион участка">
+          <option value="">Все регионы</option>
+          <option value="Чуй">Чуй</option>
+          <option value="Иссык-Куль">Иссык-Куль</option>
+          <option value="Ош">Ош</option>
+        </select>
+      </div>
+      <form id="field-form" class="inline-form">
+        <input name="farmerId" type="number" min="1" placeholder="ID фермера" required>
+        <input name="name" placeholder="Название" required>
+        <input name="areaHa" type="number" min="0" step="0.1" placeholder="Га" required>
+        <input name="soilType" placeholder="Почва" required>
+        <input name="crop" placeholder="Культура" required>
+        <input name="irrigation" placeholder="Полив">
+        <button type="submit">＋</button>
+      </form>
+      <div id="field-list" class="data-table"></div>
+    </section>
+
+    <section id="market" class="view">
+      <div class="section-heading">
+        <h2>Маркет</h2>
+        <div class="filters">
+          <input id="market-product" placeholder="Культура" aria-label="Культура">
+          <input id="market-price" type="number" min="0" placeholder="Цена до" aria-label="Цена до">
+        </div>
+      </div>
+      <form id="listing-form" class="inline-form">
+        <input name="farmerId" type="number" min="1" placeholder="ID фермера" required>
+        <input name="product" placeholder="Продукт" required>
+        <input name="quantityKg" type="number" min="0" step="1" placeholder="Кг" required>
+        <input name="priceKgs" type="number" min="0" step="0.1" placeholder="Сом/кг" required>
+        <button type="submit">＋</button>
+      </form>
+      <div id="listing-list" class="market-grid"></div>
+    </section>
+
+    <section id="weather" class="view">
+      <div class="section-heading">
+        <h2>Погода</h2>
+        <select id="weather-region" aria-label="Регион погоды">
+          <option value="">Все регионы</option>
+          <option value="Чуй">Чуй</option>
+          <option value="Иссык-Куль">Иссык-Куль</option>
+          <option value="Ош">Ош</option>
+        </select>
+      </div>
+      <div id="weather-list" class="alert-list large"></div>
+    </section>
+  </main>
+
+  <template id="empty-template">
+    <div class="empty">Нет данных</div>
+  </template>
+
+  <script src="/app.js"></script>
+</body>
+</html>

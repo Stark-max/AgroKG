@@ -1,0 +1,6 @@
+out/
+.agents/
+.codex/
+.idea/
+.vscode/
+*.log
